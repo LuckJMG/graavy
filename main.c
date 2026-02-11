@@ -1,5 +1,5 @@
 #include "raylib.h"
-#include "vector.h"
+#include "raymath.h"
 
 typedef struct {
   Vector2 position;
@@ -13,21 +13,23 @@ Vector2 getGravitationalForce(Planet p1, Planet p2) {
   // Scaled gravitational constant for better visualization
   const float G = 1000.0f;
 
-  float distance = getDistance(p1.position, p2.position);
+  float distance = Vector2Distance(p1.position, p2.position);
+
   if (distance == 0)
     return (Vector2){0, 0}; // Avoid division by zero
 
   float magnitude = G * (p1.mass * p2.mass) / (distance * distance);
-  Vector2 direction = getDirection(p1.position, p2.position);
-  Vector2 force = scaleVector(direction, magnitude);
+  Vector2 direction =
+      Vector2Normalize(Vector2Subtract(p1.position, p2.position));
+  Vector2 force = Vector2Scale(direction, magnitude);
   return force;
 }
 
 Planet updatePlanet(Planet planet, float dt) {
   planet.velocity =
-      addVectors(planet.velocity, scaleVector(planet.acceleration, dt));
+      Vector2Add(planet.velocity, Vector2Scale(planet.acceleration, dt));
   planet.position =
-      addVectors(planet.position, scaleVector(planet.velocity, dt));
+      Vector2Add(planet.position, Vector2Scale(planet.velocity, dt));
   return planet;
 }
 
@@ -69,19 +71,19 @@ int main(void) {
     float dt = GetFrameTime();
 
     Vector2 force = getGravitationalForce(planet1, planet2);
-    planet1.acceleration = scaleVector(force, 1.0f / planet1.mass);
-    planet2.acceleration = scaleVector(force, -1.0f / planet2.mass);
+    planet1.acceleration = Vector2Scale(force, 1.0f / planet1.mass);
+    planet2.acceleration = Vector2Scale(force, -1.0f / planet2.mass);
 
     force = getGravitationalForce(planet1, planet3);
-    planet1.acceleration = addVectors(planet1.acceleration,
-                                      scaleVector(force, 1.0f / planet1.mass));
-    planet3.acceleration = scaleVector(force, -1.0f / planet3.mass);
+    planet1.acceleration = Vector2Add(planet1.acceleration,
+                                      Vector2Scale(force, 1.0f / planet1.mass));
+    planet3.acceleration = Vector2Scale(force, -1.0f / planet3.mass);
 
     force = getGravitationalForce(planet2, planet3);
-    planet2.acceleration = addVectors(planet2.acceleration,
-                                      scaleVector(force, 1.0f / planet3.mass));
-    planet3.acceleration = addVectors(planet3.acceleration,
-                                      scaleVector(force, -1.0f / planet2.mass));
+    planet2.acceleration = Vector2Add(planet2.acceleration,
+                                      Vector2Scale(force, 1.0f / planet3.mass));
+    planet3.acceleration = Vector2Add(
+        planet3.acceleration, Vector2Scale(force, -1.0f / planet2.mass));
 
     planet1 = updatePlanet(planet1, dt);
     planet2 = updatePlanet(planet2, dt);
