@@ -33,16 +33,19 @@ Planet updatePlanet(Planet planet, float dt) {
   return planet;
 }
 
+float screenPosition(char axis, int divisions, int index) {
+  float length;
+  if (axis == 'x')
+    length = (float)GetScreenWidth();
+  else
+    length = (float)GetScreenHeight();
+
+  return index * length / divisions;
+}
+
 int main(void) {
-  const int screenWidth = 720;
-  const int screenHeight = 480;
-
-  InitWindow(screenWidth, screenHeight, "basic window");
-
-  SetTargetFPS(60);
-
   Planet planet1 = {
-      {(float)GetScreenWidth() / 4.0f, (float)GetScreenHeight() / 4.0f},
+      {screenPosition('x', 4, 1), screenPosition('y', 4, 1)},
       {5.0f, -1.0f},
       {0.0f, 0.0f},
       42.0f,
@@ -50,7 +53,7 @@ int main(void) {
   };
 
   Planet planet2 = {
-      {(float)GetScreenWidth() * 3.0f / 4.0f, (float)GetScreenHeight() / 4.0f},
+      {screenPosition('x', 4, 3), screenPosition('y', 4, 1)},
       {-5.0f, 1.0f},
       {0.0f, 0.0f},
       10.0f,
@@ -58,13 +61,19 @@ int main(void) {
   };
 
   Planet planet3 = {
-      {(float)GetScreenWidth() * 2.0f / 4.0f,
-       (float)GetScreenHeight() * 3.0f / 4.0f},
+      {screenPosition('x', 4, 2), screenPosition('y', 4, 3)},
       {1.0f, -2.0f},
       {0.0f, 0.0f},
       20.0f,
       GREEN,
   };
+
+  const int screenWidth = 720;
+  const int screenHeight = 480;
+
+  InitWindow(screenWidth, screenHeight, "basic window");
+
+  SetTargetFPS(60);
 
   // Main game loop
   while (!WindowShouldClose()) {
