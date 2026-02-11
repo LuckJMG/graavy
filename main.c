@@ -44,34 +44,33 @@ float screenPosition(char axis, int divisions, int index) {
 }
 
 int main(void) {
-  Planet planet1 = {
-      {screenPosition('x', 4, 1), screenPosition('y', 4, 1)},
-      {5.0f, -1.0f},
-      {0.0f, 0.0f},
-      42.0f,
-      RED,
-  };
-
-  Planet planet2 = {
-      {screenPosition('x', 4, 3), screenPosition('y', 4, 1)},
-      {-5.0f, 1.0f},
-      {0.0f, 0.0f},
-      10.0f,
-      BLUE,
-  };
-
-  Planet planet3 = {
-      {screenPosition('x', 4, 2), screenPosition('y', 4, 3)},
-      {1.0f, -2.0f},
-      {0.0f, 0.0f},
-      20.0f,
-      GREEN,
-  };
-
   const int screenWidth = 720;
   const int screenHeight = 480;
-
   InitWindow(screenWidth, screenHeight, "basic window");
+
+  const int length = 3;
+  Planet planets[] = {
+      {
+          {screenPosition('x', 4, 1), screenPosition('y', 4, 1)},
+          {5.0f, -1.0f},
+          {0.0f, 0.0f},
+          42.0f,
+          RED,
+      },
+      {
+          {screenPosition('x', 4, 3), screenPosition('y', 4, 1)},
+          {-5.0f, 1.0f},
+          {0.0f, 0.0f},
+          10.0f,
+          BLUE,
+      },
+      {
+          {screenPosition('x', 4, 2), screenPosition('y', 4, 3)},
+          {1.0f, -2.0f},
+          {0.0f, 0.0f},
+          20.0f,
+          GREEN,
+      }};
 
   SetTargetFPS(60);
 
@@ -79,45 +78,30 @@ int main(void) {
   while (!WindowShouldClose()) {
     float dt = GetFrameTime();
 
-    Vector2 force = getGravitationalForce(planet1, planet2);
-    planet1.acceleration = Vector2Scale(force, 1.0f / planet1.mass);
-    planet2.acceleration = Vector2Scale(force, -1.0f / planet2.mass);
+    for (int i = 0; i < length; i++) {
+      planets[i].acceleration = (Vector2){0, 0};
+      for (int j = 0; j < length; j++) {
+        if (i == j)
+          continue;
 
-    force = getGravitationalForce(planet1, planet3);
-    planet1.acceleration = Vector2Add(planet1.acceleration,
-                                      Vector2Scale(force, 1.0f / planet1.mass));
-    planet3.acceleration = Vector2Scale(force, -1.0f / planet3.mass);
+        Vector2 force = getGravitationalForce(planets[i], planets[j]);
+        planets[i].acceleration =
+            Vector2Add(planets[i].acceleration,
+                       Vector2Scale(force, 1.0f / planets[i].mass));
+      }
+    }
 
-    force = getGravitationalForce(planet2, planet3);
-    planet2.acceleration = Vector2Add(planet2.acceleration,
-                                      Vector2Scale(force, 1.0f / planet3.mass));
-    planet3.acceleration = Vector2Add(
-        planet3.acceleration, Vector2Scale(force, -1.0f / planet2.mass));
-
-    planet1 = updatePlanet(planet1, dt);
-    planet2 = updatePlanet(planet2, dt);
-    planet3 = updatePlanet(planet3, dt);
+    for (int i = 0; i < length; i++) {
+      planets[i] = updatePlanet(planets[i], dt);
+    }
 
     BeginDrawing();
     {
       ClearBackground((Color){27, 27, 27, 255});
 
-      DrawCircleV(planet1.position, planet1.mass, planet1.color);
-      DrawCircleV(planet2.position, planet2.mass, planet2.color);
-      DrawCircleV(planet3.position, planet3.mass, planet3.color);
-
-      const char *accelStr =
-          TextFormat("Acceleration: (%.2f, %.2f)", planet1.acceleration.x,
-                     planet1.acceleration.y);
-      DrawText(accelStr, 10, 40, 20, DARKGRAY);
-
-      const char *velocityStr = TextFormat(
-          "Velocity: (%.0f, %.0f)", planet1.velocity.x, planet1.velocity.y);
-      DrawText(velocityStr, 10, 60, 20, DARKGRAY);
-
-      const char *positionStr = TextFormat(
-          "Position: (%.0f, %.0f)", planet1.position.x, planet1.position.y);
-      DrawText(positionStr, 10, 80, 20, DARKGRAY);
+      for (int i = 0; i < length; i++) {
+        DrawCircleV(planets[i].position, planets[i].mass, planets[i].color);
+      }
     }
     EndDrawing();
   }
