@@ -51,24 +51,24 @@ int main(void) {
   const int length = 3;
   Planet planets[] = {
       {
-          {screenPosition('x', 4, 1), screenPosition('y', 4, 1)},
-          {5.0f, -1.0f},
+          {screenPosition('x', 2, 1), screenPosition('y', 2, 1)},
           {0.0f, 0.0f},
-          42.0f,
+          {0.0f, 0.0f},
+          100.0f,
           RED,
       },
       {
-          {screenPosition('x', 4, 3), screenPosition('y', 4, 1)},
-          {-5.0f, 1.0f},
+          {screenPosition('x', 4, 1), screenPosition('y', 2, 1)},
+          {0.0f, 25.0f},
           {0.0f, 0.0f},
           10.0f,
           BLUE,
       },
       {
-          {screenPosition('x', 4, 2), screenPosition('y', 4, 3)},
-          {1.0f, -2.0f},
+          {screenPosition('x', 4, 3), screenPosition('y', 2, 1)},
+          {0.0f, -25.0f},
           {0.0f, 0.0f},
-          20.0f,
+          5.0f,
           GREEN,
       }};
 
@@ -78,30 +78,30 @@ int main(void) {
   while (!WindowShouldClose()) {
     float dt = GetFrameTime();
 
-    for (int i = 0; i < length; i++) {
+    for (int i = 0; i < length; i++)
       planets[i].acceleration = (Vector2){0, 0};
-      for (int j = 0; j < length; j++) {
-        if (i == j)
-          continue;
 
+    for (int i = 0; i < length; i++) {
+      for (int j = i + 1; j < length; j++) {
         Vector2 force = getGravitationalForce(planets[i], planets[j]);
         planets[i].acceleration =
             Vector2Add(planets[i].acceleration,
                        Vector2Scale(force, 1.0f / planets[i].mass));
+        planets[j].acceleration =
+            Vector2Add(planets[j].acceleration,
+                       Vector2Scale(force, -1.0f / planets[j].mass));
       }
     }
 
-    for (int i = 0; i < length; i++) {
+    for (int i = 0; i < length; i++)
       planets[i] = updatePlanet(planets[i], dt);
-    }
 
     BeginDrawing();
     {
       ClearBackground((Color){27, 27, 27, 255});
 
-      for (int i = 0; i < length; i++) {
+      for (int i = 0; i < length; i++)
         DrawCircleV(planets[i].position, planets[i].mass, planets[i].color);
-      }
     }
     EndDrawing();
   }
