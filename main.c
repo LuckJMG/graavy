@@ -20,7 +20,7 @@ Vector2 getGravitationalForce(Planet p1, Planet p2) {
 
   float magnitude = G * (p1.mass * p2.mass) / (distance * distance);
   Vector2 direction =
-      Vector2Normalize(Vector2Subtract(p1.position, p2.position));
+      Vector2Normalize(Vector2Subtract(p2.position, p1.position));
   Vector2 force = Vector2Scale(direction, magnitude);
   return force;
 }
@@ -43,7 +43,7 @@ int main(void) {
 
   Planet planet1 = {
       {(float)GetScreenWidth() / 4.0f, (float)GetScreenHeight() / 4.0f},
-      {0.0f, 0.0f},
+      {5.0f, -1.0f},
       {0.0f, 0.0f},
       42.0f,
       RED,
@@ -51,7 +51,7 @@ int main(void) {
 
   Planet planet2 = {
       {(float)GetScreenWidth() * 3.0f / 4.0f, (float)GetScreenHeight() / 4.0f},
-      {-5.0f, 0.0f},
+      {-5.0f, 1.0f},
       {0.0f, 0.0f},
       10.0f,
       BLUE,
@@ -60,7 +60,7 @@ int main(void) {
   Planet planet3 = {
       {(float)GetScreenWidth() * 2.0f / 4.0f,
        (float)GetScreenHeight() * 3.0f / 4.0f},
-      {5.0f, 0.0f},
+      {1.0f, -2.0f},
       {0.0f, 0.0f},
       20.0f,
       GREEN,
