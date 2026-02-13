@@ -43,6 +43,19 @@ float screenPosition(char axis, int divisions, int index) {
   return index * length / divisions;
 }
 
+void DrawSpaceMech(float size, Color color) {
+  float width = (float)GetScreenWidth();
+  float height = (float)GetScreenHeight();
+
+  // Draw vertical lines
+  for (float x = 0; x <= width; x += size)
+    DrawLineV((Vector2){x, 0}, (Vector2){x, height}, color);
+
+  // Draw horizontal lines
+  for (float y = 0; y <= height; y += size)
+    DrawLineV((Vector2){0, y}, (Vector2){width, y}, color);
+}
+
 int main(void) {
   const int screenWidth = 720;
   const int screenHeight = 480;
@@ -99,6 +112,8 @@ int main(void) {
     BeginDrawing();
     {
       ClearBackground((Color){27, 27, 27, 255});
+
+      DrawSpaceMech(100.0, GRAY);
 
       for (int i = 0; i < length; i++)
         DrawCircleV(planets[i].position, planets[i].mass, planets[i].color);
