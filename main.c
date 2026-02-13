@@ -59,7 +59,8 @@ void DrawSpaceMech(float size, Color color) {
 int main(void) {
   const int screenWidth = 720;
   const int screenHeight = 480;
-  InitWindow(screenWidth, screenHeight, "basic window");
+  InitWindow(screenWidth, screenHeight,
+             "Graavy - The groovy gravity simulation");
 
   const int length = 3;
   Planet planets[] = {
