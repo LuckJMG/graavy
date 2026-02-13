@@ -69,6 +69,12 @@ Camera2D HandleCamera(Camera2D camera) {
     camera.target.x -= 5.0f / camera.zoom;
   if (IsKeyDown(KEY_D))
     camera.target.x += 5.0f / camera.zoom;
+  // Mouse Movement
+  else if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+    Vector2 delta = GetMouseDelta();
+    delta = Vector2Scale(delta, -1.0f / camera.zoom);
+    camera.target = Vector2Add(camera.target, delta);
+  }
 
   // Keyboard Zoom
   if (IsKeyDown(KEY_MINUS) || IsKeyDown(KEY_EQUAL)) {
