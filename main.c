@@ -59,6 +59,46 @@ void DrawSpaceMech(float size, Vector2 offset, Color color) {
               color);
 }
 
+Camera2D HandleCamera(Camera2D camera) {
+  // Keyboard Movement
+  if (IsKeyDown(KEY_W))
+    camera.target.y -= 5.0f / camera.zoom;
+  if (IsKeyDown(KEY_S))
+    camera.target.y += 5.0f / camera.zoom;
+  if (IsKeyDown(KEY_A))
+    camera.target.x -= 5.0f / camera.zoom;
+  if (IsKeyDown(KEY_D))
+    camera.target.x += 5.0f / camera.zoom;
+
+  // Keyboard Zoom
+  if (IsKeyDown(KEY_MINUS) || IsKeyDown(KEY_EQUAL)) {
+    Vector2 screenCenter =
+        (Vector2){(float)GetScreenWidth() / 2, (float)GetScreenHeight() / 2};
+
+    Vector2 cameraCenter = GetScreenToWorld2D(screenCenter, camera);
+    camera.offset = screenCenter;
+    camera.target = cameraCenter;
+
+    float zoomSpeed = 0.02f * camera.zoom;
+    if (IsKeyDown(KEY_MINUS))
+      camera.zoom = expf(logf(camera.zoom) - zoomSpeed);
+    else
+      camera.zoom = expf(logf(camera.zoom) + zoomSpeed);
+  }
+  // Mouse Zoom
+  else if (GetMouseWheelMove() != 0) {
+    Vector2 mouseWorldPos = GetScreenToWorld2D(GetMousePosition(), camera);
+    camera.offset = GetMousePosition();
+    camera.target = mouseWorldPos;
+
+    float scale = 0.2f * GetMouseWheelMove();
+    camera.zoom = expf(logf(camera.zoom) + scale);
+  }
+
+  camera.zoom = Clamp(camera.zoom, 0.125f, 64.0f);
+  return camera;
+}
+
 int main(void) {
   const int screenWidth = 720;
   const int screenHeight = 480;
@@ -99,18 +139,7 @@ int main(void) {
 
   // Main game loop
   while (!WindowShouldClose()) {
-    if (IsKeyDown(KEY_W))
-      camera.target.y -= 5.0f;
-    if (IsKeyDown(KEY_S))
-      camera.target.y += 5.0f;
-    if (IsKeyDown(KEY_A))
-      camera.target.x -= 5.0f;
-    if (IsKeyDown(KEY_D))
-      camera.target.x += 5.0f;
-    if (IsKeyDown(KEY_MINUS))
-      camera.zoom -= 0.01f;
-    if (IsKeyDown(KEY_EQUAL))
-      camera.zoom += 0.01f;
+    camera = HandleCamera(camera);
 
     float dt = GetFrameTime();
 
@@ -137,13 +166,13 @@ int main(void) {
       ClearBackground((Color){27, 27, 27, 255});
 
       float meshSize = camera.zoom * 100.0f;
-      Vector2 worldZero =
-          Vector2Add(Vector2Scale(camera.target, -camera.zoom), camera.offset);
+      Vector2 worldZero = GetWorldToScreen2D((Vector2){0, 0}, camera);
 
       DrawSpaceMech(
           meshSize,
           (Vector2){fmod(worldZero.x, meshSize), fmod(worldZero.y, meshSize)},
           GRAY);
+
       BeginMode2D(camera);
       {
         for (int i = 0; i < length; i++)
