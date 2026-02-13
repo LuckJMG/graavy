@@ -107,6 +107,10 @@ int main(void) {
       camera.target.x -= 5.0f;
     if (IsKeyDown(KEY_D))
       camera.target.x += 5.0f;
+    if (IsKeyDown(KEY_MINUS))
+      camera.zoom -= 0.01f;
+    if (IsKeyDown(KEY_EQUAL))
+      camera.zoom += 0.01f;
 
     float dt = GetFrameTime();
 
@@ -132,11 +136,14 @@ int main(void) {
     {
       ClearBackground((Color){27, 27, 27, 255});
 
-      const float MESH_SIZE = 100.0f;
-      DrawSpaceMech(MESH_SIZE,
-                    (Vector2){fmod(-camera.target.x, MESH_SIZE),
-                              fmod(-camera.target.y, MESH_SIZE)},
-                    GRAY);
+      float meshSize = camera.zoom * 100.0f;
+      Vector2 worldZero =
+          Vector2Add(Vector2Scale(camera.target, -camera.zoom), camera.offset);
+
+      DrawSpaceMech(
+          meshSize,
+          (Vector2){fmod(worldZero.x, meshSize), fmod(worldZero.y, meshSize)},
+          GRAY);
       BeginMode2D(camera);
       {
         for (int i = 0; i < length; i++)
