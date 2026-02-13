@@ -1,3 +1,4 @@
+#include "math.h"
 #include "raylib.h"
 #include "raymath.h"
 
@@ -43,17 +44,19 @@ float screenPosition(char axis, int divisions, int index) {
   return index * length / divisions;
 }
 
-void DrawSpaceMech(float size, Color color) {
+void DrawSpaceMech(float size, Vector2 offset, Color color) {
   float width = (float)GetScreenWidth();
   float height = (float)GetScreenHeight();
 
   // Draw vertical lines
-  for (float x = 0; x <= width; x += size)
-    DrawLineV((Vector2){x, 0}, (Vector2){x, height}, color);
+  for (float x = 0; x <= width - offset.x; x += size)
+    DrawLineV((Vector2){x + offset.x, 0}, (Vector2){x + offset.x, height},
+              color);
 
   // Draw horizontal lines
-  for (float y = 0; y <= height; y += size)
-    DrawLineV((Vector2){0, y}, (Vector2){width, y}, color);
+  for (float y = 0; y <= height - offset.y; y += size)
+    DrawLineV((Vector2){0, y + offset.y}, (Vector2){width, y + offset.y},
+              color);
 }
 
 int main(void) {
@@ -86,10 +89,25 @@ int main(void) {
           GREEN,
       }};
 
+  Camera2D camera = {0};
+  camera.target = (Vector2){screenWidth / 2.0f, screenHeight / 2.0f};
+  camera.offset = (Vector2){screenWidth / 2.0f, screenHeight / 2.0f};
+  camera.rotation = 0.0f;
+  camera.zoom = 1.0f;
+
   SetTargetFPS(60);
 
   // Main game loop
   while (!WindowShouldClose()) {
+    if (IsKeyDown(KEY_W))
+      camera.target.y -= 5.0f;
+    if (IsKeyDown(KEY_S))
+      camera.target.y += 5.0f;
+    if (IsKeyDown(KEY_A))
+      camera.target.x -= 5.0f;
+    if (IsKeyDown(KEY_D))
+      camera.target.x += 5.0f;
+
     float dt = GetFrameTime();
 
     for (int i = 0; i < length; i++)
@@ -114,10 +132,17 @@ int main(void) {
     {
       ClearBackground((Color){27, 27, 27, 255});
 
-      DrawSpaceMech(100.0, GRAY);
-
-      for (int i = 0; i < length; i++)
-        DrawCircleV(planets[i].position, planets[i].mass, planets[i].color);
+      const float MESH_SIZE = 100.0f;
+      DrawSpaceMech(MESH_SIZE,
+                    (Vector2){fmod(-camera.target.x, MESH_SIZE),
+                              fmod(-camera.target.y, MESH_SIZE)},
+                    GRAY);
+      BeginMode2D(camera);
+      {
+        for (int i = 0; i < length; i++)
+          DrawCircleV(planets[i].position, planets[i].mass, planets[i].color);
+      }
+      EndMode2D();
     }
     EndDrawing();
   }
