@@ -59,21 +59,60 @@ void DrawSpaceMech(float size, Vector2 offset, Color color) {
               color);
 }
 
+void DrawArrow(Vector2 start, Vector2 end, float thickness, Color color) {
+  float headLength = thickness * 3;
+  float headWidth = headLength * 2 / sqrtf(3); // Equilateral triangle
+
+  Vector2 direction = Vector2Normalize(Vector2Subtract(end, start));
+
+  Vector2 tip = Vector2Add(end, Vector2Scale(direction, headLength));
+  Vector2 right = Vector2Add(
+      end, Vector2Scale(Vector2Rotate(direction, 90 * DEG2RAD), headWidth / 2));
+  Vector2 left =
+      Vector2Add(end, Vector2Scale(Vector2Rotate(direction, -90 * DEG2RAD),
+                                   headWidth / 2));
+
+  DrawLineEx(start, end, thickness, color); // Body
+  DrawTriangle(tip, left, right, color);    // Head
+}
+
+void DrawVelocity(Planet planet) {
+  float speed = Vector2Length(planet.velocity);
+  Vector2 direction = Vector2Normalize(planet.velocity);
+
+  float radiusOffset = 2.0f + planet.mass;
+  float thickness = 0.05f * speed;
+
+  // Arrow
+  Vector2 offset = Vector2Scale(direction, radiusOffset);
+  Vector2 start = Vector2Add(planet.position, offset);
+  Vector2 end = Vector2Add(start, planet.velocity);
+  DrawArrow(start, end, thickness, planet.color);
+
+  // Text
+  const char *speedText = TextFormat("Speed: %.2f", speed);
+  DrawText(speedText, planet.position.x + radiusOffset + 10.0f,
+           planet.position.y - 4.0f, 10, planet.color);
+}
+
 Camera2D HandleCamera(Camera2D camera) {
-  // Keyboard Movement
-  if (IsKeyDown(KEY_W))
-    camera.target.y -= 5.0f / camera.zoom;
-  if (IsKeyDown(KEY_S))
-    camera.target.y += 5.0f / camera.zoom;
-  if (IsKeyDown(KEY_A))
-    camera.target.x -= 5.0f / camera.zoom;
-  if (IsKeyDown(KEY_D))
-    camera.target.x += 5.0f / camera.zoom;
   // Mouse Movement
-  else if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+  if (IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) {
     Vector2 delta = GetMouseDelta();
     delta = Vector2Scale(delta, -1.0f / camera.zoom);
     camera.target = Vector2Add(camera.target, delta);
+  }
+  // Keyboard Movement
+  else {
+    if (IsKeyDown(KEY_W))
+      camera.target.y -= 5.0f / camera.zoom;
+    else if (IsKeyDown(KEY_S))
+      camera.target.y += 5.0f / camera.zoom;
+
+    if (IsKeyDown(KEY_A))
+      camera.target.x -= 5.0f / camera.zoom;
+    else if (IsKeyDown(KEY_D))
+      camera.target.x += 5.0f / camera.zoom;
   }
 
   // Keyboard Zoom
@@ -181,8 +220,10 @@ int main(void) {
 
       BeginMode2D(camera);
       {
-        for (int i = 0; i < length; i++)
+        for (int i = 0; i < length; i++) {
           DrawCircleV(planets[i].position, planets[i].mass, planets[i].color);
+          DrawVelocity(planets[i]);
+        }
       }
       EndMode2D();
     }
