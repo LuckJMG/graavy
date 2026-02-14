@@ -6,6 +6,7 @@ typedef struct {
   Vector2 position;
   Vector2 velocity;
   Vector2 acceleration;
+  float radius;
   float mass;
   Color color;
 } Planet;
@@ -80,7 +81,7 @@ void DrawVelocity(Planet planet) {
   float speed = Vector2Length(planet.velocity);
   Vector2 direction = Vector2Normalize(planet.velocity);
 
-  float radiusOffset = 2.0f + planet.mass;
+  float radiusOffset = 2.0f + planet.radius;
   float thickness = 0.05f * speed;
 
   // Arrow
@@ -153,32 +154,36 @@ int main(void) {
   const int length = 3;
   Planet planets[] = {
       {
-          {screenPosition('x', 2, 1), screenPosition('y', 2, 1)},
-          {0.0f, 0.0f},
-          {0.0f, 0.0f},
-          100.0f,
-          RED,
+          .position = {screenPosition('x', 2, 1), screenPosition('y', 2, 1)},
+          .velocity = {0.0f, 0.0f},
+          .acceleration = {0.0f, 0.0f},
+          .radius = 100.0f,
+          .mass = 100.0f,
+          .color = RED,
       },
       {
-          {screenPosition('x', 4, 1), screenPosition('y', 2, 1)},
-          {0.0f, 25.0f},
-          {0.0f, 0.0f},
-          10.0f,
-          BLUE,
+          .position = {screenPosition('x', 4, 1), screenPosition('y', 2, 1)},
+          .velocity = {0.0f, 25.0f},
+          .acceleration = {0.0f, 0.0f},
+          .radius = 10.0f,
+          .mass = 10.0f,
+          .color = BLUE,
       },
       {
-          {screenPosition('x', 4, 3), screenPosition('y', 2, 1)},
-          {0.0f, -25.0f},
-          {0.0f, 0.0f},
-          5.0f,
-          GREEN,
+          .position = {screenPosition('x', 4, 3), screenPosition('y', 2, 1)},
+          .velocity = {0.0f, -25.0f},
+          .acceleration = {0.0f, 0.0f},
+          .radius = 5.0f,
+          .mass = 5.0f,
+          .color = GREEN,
       }};
 
-  Camera2D camera = {0};
-  camera.target = (Vector2){screenWidth / 2.0f, screenHeight / 2.0f};
-  camera.offset = (Vector2){screenWidth / 2.0f, screenHeight / 2.0f};
-  camera.rotation = 0.0f;
-  camera.zoom = 1.0f;
+  Camera2D camera = {
+      .target = (Vector2){screenWidth / 2.0f, screenHeight / 2.0f},
+      .offset = (Vector2){screenWidth / 2.0f, screenHeight / 2.0f},
+      .rotation = 0.0f,
+      .zoom = 1.0f,
+  };
 
   SetTargetFPS(60);
 
