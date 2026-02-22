@@ -197,7 +197,7 @@ int main(void) {
                     3);
 
   for (int i = 0; i < ListLength(&planets); i++)
-    RingAppend(&planets.data[i].trail, planets.data[i].position);
+    RingAppend(&ListGet(&planets, i)->trail, ListGet(&planets, i)->position);
 
   Camera2D camera = {
       .target = (Vector2){screenWidth / 2.0f, screenHeight / 2.0f},
@@ -220,18 +220,18 @@ int main(void) {
     for (int i = 0; i < length; i++) {
       for (int j = i + 1; j < length; j++) {
         Vector2 force =
-            getGravitationalForce(&planets.data[i], &planets.data[j]);
-        planets.data[i].acceleration =
+            getGravitationalForce(ListGet(&planets, i), ListGet(&planets, j));
+        ListGet(&planets, i)->acceleration =
             Vector2Add(ListAt(&planets, i).acceleration,
                        Vector2Scale(force, 1.0f / ListAt(&planets, i).mass));
-        planets.data[j].acceleration =
+        ListGet(&planets, j)->acceleration =
             Vector2Add(ListAt(&planets, j).acceleration,
                        Vector2Scale(force, -1.0f / ListAt(&planets, j).mass));
       }
     }
 
     for (int i = 0; i < ListLength(&planets); i++)
-      updatePlanet(&planets.data[i], dt);
+      updatePlanet(ListGet(&planets, i), dt);
 
     BeginDrawing();
     {
@@ -250,8 +250,8 @@ int main(void) {
         for (int i = 0; i < length; i++) {
           DrawCircleV(ListAt(&planets, i).position, ListAt(&planets, i).mass,
                       ListAt(&planets, i).color);
-          DrawVelocity(&planets.data[i]);
-          DrawTrail(&planets.data[i], ListAt(&planets, i).color,
+          DrawVelocity(ListGet(&planets, i));
+          DrawTrail(ListGet(&planets, i), ListAt(&planets, i).color,
                     2.0f / camera.zoom);
         }
       }

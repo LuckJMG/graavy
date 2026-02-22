@@ -30,7 +30,7 @@ void RingFree(Ring *ring) {
   ring->capacity = 0;
 }
 
-int RingLength(Ring *ring) {
+int RingLength(const Ring *ring) {
   assert(ring != NULL && "Ring pointer should not be NULL");
 
   if (ring->head >= ring->tail)
@@ -39,7 +39,7 @@ int RingLength(Ring *ring) {
     return ring->capacity - (ring->tail - ring->head);
 }
 
-V RingAt(Ring *ring, int index) {
+V RingAt(const Ring *ring, int index) {
   assert(ring != NULL && "Ring pointer should not be NULL");
   assert(index >= -RingLength(ring) && index < RingLength(ring) &&
          "Index out of bounds");

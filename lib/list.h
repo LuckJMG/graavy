@@ -45,7 +45,7 @@ void ListFree(List *list);
  * Args:
  * - List *list: The list to get the length of.
  */
-int ListLength(List *list);
+int ListLength(const List *list);
 
 /*
  * Appends a value to the end of the list.
@@ -77,7 +77,20 @@ T ListPop(List *list);
  * - int index: The index of the value to get. Negative indices count from the
  * end of the list.
  */
-T ListAt(List *list, int index);
+T ListAt(const List *list, int index);
+
+/*
+ * Gets a pointer to the value at the specified index in the list.
+ * If the index is out of bounds, the program will exit with an error.
+ *
+ * Args:
+ * - List *list: The list to get the value from.
+ * - int index: The index of the value to get. Negative indices count from the
+ *
+ * Returns:
+ * - T*: A pointer to the value at the specified index in the list.
+ */
+T *ListGet(const List *list, int index);
 
 /*
  * Removes the value at the specified index in the list.

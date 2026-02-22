@@ -46,7 +46,7 @@ void RingFree(Ring *ring);
  * Args:
  * - Ring *ring: The ring to get the length of.
  */
-int RingLength(Ring *ring);
+int RingLength(const Ring *ring);
 
 /*
  * Gets the value at the given index in the ring.
@@ -59,7 +59,7 @@ int RingLength(Ring *ring);
  * Returns:
  * - T: The value at the given index in the ring.
  */
-V RingAt(Ring *ring, int index);
+V RingAt(const Ring *ring, int index);
 
 /*
  * Appends a value to the end of the ring. If the ring is full, the oldest value

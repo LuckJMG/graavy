@@ -31,7 +31,7 @@ void ListFree(List *list) {
   list->capacity = 0;
 }
 
-int ListLength(List *list) {
+int ListLength(const List *list) {
   assert(list != NULL && "List should not be NULL");
 
   return list->length;
@@ -64,7 +64,7 @@ T ListPop(List *list) {
   return list->data[list->length];
 }
 
-T ListAt(List *list, int index) {
+T ListAt(const List *list, int index) {
   assert(list != NULL && "List should not be NULL");
   assert(index >= -list->length && index < list->length &&
          "Index out of bounds");
@@ -73,6 +73,17 @@ T ListAt(List *list, int index) {
     return list->data[list->length + index];
   else
     return list->data[index];
+}
+
+T *ListGet(const List *list, int index) {
+  assert(list != NULL && "List should not be NULL");
+  assert(index >= -list->length && index < list->length &&
+         "Index out of bounds");
+
+  if (index < 0)
+    return &list->data[list->length + index];
+  else
+    return &list->data[index];
 }
 
 void ListRemoveAt(List *list, int index) {
