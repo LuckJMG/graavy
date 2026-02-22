@@ -162,6 +162,7 @@ int main(void) {
   InitWindow(screenWidth, screenHeight,
              "Graavy - The groovy gravity simulation");
 
+  const int trailLength = 100;
   const int length = 3;
   List planets =
       ListFromArray((Planet[]){{
@@ -172,7 +173,7 @@ int main(void) {
                                    .radius = 100.0f,
                                    .mass = 100.0f,
                                    .color = RED,
-                                   .trail = RingNew(100),
+                                   .trail = RingNew(trailLength),
                                },
                                {
                                    .position = {screenPosition('x', 4, 1),
@@ -182,7 +183,7 @@ int main(void) {
                                    .radius = 10.0f,
                                    .mass = 10.0f,
                                    .color = BLUE,
-                                   .trail = RingNew(100),
+                                   .trail = RingNew(trailLength),
                                },
                                {
                                    .position = {screenPosition('x', 4, 3),
@@ -192,7 +193,7 @@ int main(void) {
                                    .radius = 5.0f,
                                    .mass = 5.0f,
                                    .color = GREEN,
-                                   .trail = RingNew(100),
+                                   .trail = RingNew(trailLength),
                                }},
                     3);
 
