@@ -1,15 +1,9 @@
+#include "lib/list.h"
+#include "lib/ring.h"
+#include "lib/types.h"
 #include "math.h"
 #include "raylib.h"
 #include "raymath.h"
-
-typedef struct {
-  Vector2 position;
-  Vector2 velocity;
-  Vector2 acceleration;
-  float radius;
-  float mass;
-  Color color;
-} Planet;
 
 Vector2 getGravitationalForce(Planet p1, Planet p2) {
   // Scaled gravitational constant for better visualization
@@ -32,6 +26,11 @@ Planet updatePlanet(Planet planet, float dt) {
       Vector2Add(planet.velocity, Vector2Scale(planet.acceleration, dt));
   planet.position =
       Vector2Add(planet.position, Vector2Scale(planet.velocity, dt));
+
+  const float trailThreshold = 5.0f;
+  if (Vector2Distance(RingAt(&planet.trail, -1), planet.position) >
+      trailThreshold)
+    RingAppend(&planet.trail, planet.position);
   return planet;
 }
 
@@ -96,6 +95,19 @@ void DrawVelocity(Planet planet) {
            planet.position.y - 4.0f, 10, planet.color);
 }
 
+void DrawTrail(Planet *planet, Color color, float thickness) {
+  for (int i = 0; i < RingLength(&planet->trail) - 1; i++) {
+    if (Vector2Distance(planet->position, RingAt(&planet->trail, i)) <
+        planet->radius)
+      continue;
+
+    float alpha = (float)i / RingLength(&planet->trail);
+    DrawSplineSegmentLinear(RingAt(&planet->trail, i),
+                            RingAt(&planet->trail, i + 1), thickness,
+                            (Color){color.r, color.g, color.b, alpha * 255});
+  }
+}
+
 Camera2D HandleCamera(Camera2D camera) {
   // Mouse Movement
   if (IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) {
@@ -152,31 +164,41 @@ int main(void) {
              "Graavy - The groovy gravity simulation");
 
   const int length = 3;
-  Planet planets[] = {
-      {
-          .position = {screenPosition('x', 2, 1), screenPosition('y', 2, 1)},
-          .velocity = {0.0f, 0.0f},
-          .acceleration = {0.0f, 0.0f},
-          .radius = 100.0f,
-          .mass = 100.0f,
-          .color = RED,
-      },
-      {
-          .position = {screenPosition('x', 4, 1), screenPosition('y', 2, 1)},
-          .velocity = {0.0f, 25.0f},
-          .acceleration = {0.0f, 0.0f},
-          .radius = 10.0f,
-          .mass = 10.0f,
-          .color = BLUE,
-      },
-      {
-          .position = {screenPosition('x', 4, 3), screenPosition('y', 2, 1)},
-          .velocity = {0.0f, -25.0f},
-          .acceleration = {0.0f, 0.0f},
-          .radius = 5.0f,
-          .mass = 5.0f,
-          .color = GREEN,
-      }};
+  List planets =
+      ListFromArray((Planet[]){{
+                                   .position = {screenPosition('x', 2, 1),
+                                                screenPosition('y', 2, 1)},
+                                   .velocity = {0.0f, 0.0f},
+                                   .acceleration = {0.0f, 0.0f},
+                                   .radius = 100.0f,
+                                   .mass = 100.0f,
+                                   .color = RED,
+                                   .trail = RingNew(100),
+                               },
+                               {
+                                   .position = {screenPosition('x', 4, 1),
+                                                screenPosition('y', 2, 1)},
+                                   .velocity = {0.0f, 25.0f},
+                                   .acceleration = {0.0f, 0.0f},
+                                   .radius = 10.0f,
+                                   .mass = 10.0f,
+                                   .color = BLUE,
+                                   .trail = RingNew(100),
+                               },
+                               {
+                                   .position = {screenPosition('x', 4, 3),
+                                                screenPosition('y', 2, 1)},
+                                   .velocity = {0.0f, -25.0f},
+                                   .acceleration = {0.0f, 0.0f},
+                                   .radius = 5.0f,
+                                   .mass = 5.0f,
+                                   .color = GREEN,
+                                   .trail = RingNew(100),
+                               }},
+                    3);
+
+  for (int i = 0; i < ListLength(&planets); i++)
+    RingAppend(&planets.data[i].trail, planets.data[i].position);
 
   Camera2D camera = {
       .target = (Vector2){screenWidth / 2.0f, screenHeight / 2.0f},
@@ -193,23 +215,24 @@ int main(void) {
 
     float dt = GetFrameTime();
 
-    for (int i = 0; i < length; i++)
-      planets[i].acceleration = (Vector2){0, 0};
+    for (int i = 0; i < ListLength(&planets); i++)
+      planets.data[i].acceleration = (Vector2){0, 0};
 
     for (int i = 0; i < length; i++) {
       for (int j = i + 1; j < length; j++) {
-        Vector2 force = getGravitationalForce(planets[i], planets[j]);
-        planets[i].acceleration =
-            Vector2Add(planets[i].acceleration,
-                       Vector2Scale(force, 1.0f / planets[i].mass));
-        planets[j].acceleration =
-            Vector2Add(planets[j].acceleration,
-                       Vector2Scale(force, -1.0f / planets[j].mass));
+        Vector2 force =
+            getGravitationalForce(ListAt(&planets, i), ListAt(&planets, j));
+        planets.data[i].acceleration =
+            Vector2Add(ListAt(&planets, i).acceleration,
+                       Vector2Scale(force, 1.0f / ListAt(&planets, i).mass));
+        planets.data[j].acceleration =
+            Vector2Add(ListAt(&planets, j).acceleration,
+                       Vector2Scale(force, -1.0f / ListAt(&planets, j).mass));
       }
     }
 
-    for (int i = 0; i < length; i++)
-      planets[i] = updatePlanet(planets[i], dt);
+    for (int i = 0; i < ListLength(&planets); i++)
+      planets.data[i] = updatePlanet(planets.data[i], dt);
 
     BeginDrawing();
     {
@@ -226,8 +249,11 @@ int main(void) {
       BeginMode2D(camera);
       {
         for (int i = 0; i < length; i++) {
-          DrawCircleV(planets[i].position, planets[i].mass, planets[i].color);
-          DrawVelocity(planets[i]);
+          DrawCircleV(ListAt(&planets, i).position, ListAt(&planets, i).mass,
+                      ListAt(&planets, i).color);
+          DrawVelocity(ListAt(&planets, i));
+          DrawTrail(&planets.data[i], ListAt(&planets, i).color,
+                    2.0f / camera.zoom);
         }
       }
       EndMode2D();
