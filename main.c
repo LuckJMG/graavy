@@ -5,33 +5,32 @@
 #include "raylib.h"
 #include "raymath.h"
 
-Vector2 getGravitationalForce(Planet p1, Planet p2) {
+Vector2 getGravitationalForce(const Planet *p1, const Planet *p2) {
   // Scaled gravitational constant for better visualization
   const float G = 1000.0f;
 
-  float distance = Vector2Distance(p1.position, p2.position);
+  float distance = Vector2Distance(p1->position, p2->position);
 
   if (distance == 0)
     return (Vector2){0, 0}; // Avoid division by zero
 
-  float magnitude = G * (p1.mass * p2.mass) / (distance * distance);
+  float magnitude = G * (p1->mass * p2->mass) / (distance * distance);
   Vector2 direction =
-      Vector2Normalize(Vector2Subtract(p2.position, p1.position));
+      Vector2Normalize(Vector2Subtract(p2->position, p1->position));
   Vector2 force = Vector2Scale(direction, magnitude);
   return force;
 }
 
-Planet updatePlanet(Planet planet, float dt) {
-  planet.velocity =
-      Vector2Add(planet.velocity, Vector2Scale(planet.acceleration, dt));
-  planet.position =
-      Vector2Add(planet.position, Vector2Scale(planet.velocity, dt));
+void updatePlanet(Planet *planet, float dt) {
+  planet->velocity =
+      Vector2Add(planet->velocity, Vector2Scale(planet->acceleration, dt));
+  planet->position =
+      Vector2Add(planet->position, Vector2Scale(planet->velocity, dt));
 
   const float trailThreshold = 5.0f;
-  if (Vector2Distance(RingAt(&planet.trail, -1), planet.position) >
+  if (Vector2Distance(RingAt(&planet->trail, -1), planet->position) >
       trailThreshold)
-    RingAppend(&planet.trail, planet.position);
-  return planet;
+    RingAppend(&planet->trail, planet->position);
 }
 
 float screenPosition(char axis, int divisions, int index) {
@@ -76,26 +75,26 @@ void DrawArrow(Vector2 start, Vector2 end, float thickness, Color color) {
   DrawTriangle(tip, left, right, color);    // Head
 }
 
-void DrawVelocity(Planet planet) {
-  float speed = Vector2Length(planet.velocity);
-  Vector2 direction = Vector2Normalize(planet.velocity);
+void DrawVelocity(const Planet *planet) {
+  float speed = Vector2Length(planet->velocity);
+  Vector2 direction = Vector2Normalize(planet->velocity);
 
-  float radiusOffset = 2.0f + planet.radius;
+  float radiusOffset = 2.0f + planet->radius;
   float thickness = 0.05f * speed;
 
   // Arrow
   Vector2 offset = Vector2Scale(direction, radiusOffset);
-  Vector2 start = Vector2Add(planet.position, offset);
-  Vector2 end = Vector2Add(start, planet.velocity);
-  DrawArrow(start, end, thickness, planet.color);
+  Vector2 start = Vector2Add(planet->position, offset);
+  Vector2 end = Vector2Add(start, planet->velocity);
+  DrawArrow(start, end, thickness, planet->color);
 
   // Text
   const char *speedText = TextFormat("Speed: %.2f", speed);
-  DrawText(speedText, planet.position.x + radiusOffset + 10.0f,
-           planet.position.y - 4.0f, 10, planet.color);
+  DrawText(speedText, planet->position.x + radiusOffset + 10.0f,
+           planet->position.y - 4.0f, 10, planet->color);
 }
 
-void DrawTrail(Planet *planet, Color color, float thickness) {
+void DrawTrail(const Planet *planet, Color color, float thickness) {
   for (int i = 0; i < RingLength(&planet->trail) - 1; i++) {
     if (Vector2Distance(planet->position, RingAt(&planet->trail, i)) <
         planet->radius)
@@ -221,7 +220,7 @@ int main(void) {
     for (int i = 0; i < length; i++) {
       for (int j = i + 1; j < length; j++) {
         Vector2 force =
-            getGravitationalForce(ListAt(&planets, i), ListAt(&planets, j));
+            getGravitationalForce(&planets.data[i], &planets.data[j]);
         planets.data[i].acceleration =
             Vector2Add(ListAt(&planets, i).acceleration,
                        Vector2Scale(force, 1.0f / ListAt(&planets, i).mass));
@@ -232,7 +231,7 @@ int main(void) {
     }
 
     for (int i = 0; i < ListLength(&planets); i++)
-      planets.data[i] = updatePlanet(planets.data[i], dt);
+      updatePlanet(&planets.data[i], dt);
 
     BeginDrawing();
     {
@@ -251,7 +250,7 @@ int main(void) {
         for (int i = 0; i < length; i++) {
           DrawCircleV(ListAt(&planets, i).position, ListAt(&planets, i).mass,
                       ListAt(&planets, i).color);
-          DrawVelocity(ListAt(&planets, i));
+          DrawVelocity(&planets.data[i]);
           DrawTrail(&planets.data[i], ListAt(&planets, i).color,
                     2.0f / camera.zoom);
         }
